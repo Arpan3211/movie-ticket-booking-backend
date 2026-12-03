@@ -8,10 +8,16 @@ const errorMiddleware = (err, req, res, next) => {
   }
 
   const isOperational = err instanceof ApiError;
+  // express.json() throws this for malformed request bodies
+  const isBadJson = err.type === "entity.parse.failed";
 
-  const statusCode = isOperational ? err.statusCode : 500;
+  const statusCode = isOperational ? err.statusCode : isBadJson ? 400 : 500;
 
-  const message = isOperational ? err.message : "Internal Server Error";
+  const message = isOperational
+    ? err.message
+    : isBadJson
+      ? "Malformed JSON in request body"
+      : "Internal Server Error";
 
   const errors = isOperational ? err.errors : [];
 

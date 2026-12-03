@@ -17,3 +17,8 @@ export const signupSchema = z.object({
       "Password cannot exceed 72 bytes"
     ),
 });
+
+export const loginSchema = z.object({
+  email: z.string().trim().email("Invalid email address").toLowerCase(),
+  password: z.string().min(1, "Password is required").max(1024),
+});
